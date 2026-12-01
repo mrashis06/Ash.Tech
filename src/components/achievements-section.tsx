@@ -145,9 +145,6 @@ export function AchievementsSection() {
           <h2 className="text-3xl font-extrabold tracking-tight sm:text-4xl md:text-5xl font-headline text-foreground">
             Certifications
           </h2>
-          <p className="text-muted-foreground text-xs sm:text-sm max-w-sm mx-auto mt-2">
-            Click any certificate card to preview the official document.
-          </p>
         </motion.div>
 
         {/* Desktop & Mobile Responsive Cards Grid — Full Text Display */}

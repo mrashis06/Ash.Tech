@@ -45,9 +45,6 @@ export function BlogsSection({ blogs }: BlogsSectionProps) {
             Featured Articles
           </h2>
           
-          <p className="text-muted-foreground text-xs sm:text-sm max-w-md mx-auto mt-2 font-sans">
-            Engineering thoughts on fintech, artificial intelligence, and software architecture.
-          </p>
         </motion.div>
 
         {/* High-End Balanced 2-Column Grid */}

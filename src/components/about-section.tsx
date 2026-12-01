@@ -111,17 +111,6 @@ export function AboutSection() {
               </motion.h2>
             </div>
 
-            {/* Bio Paragraph */}
-            <motion.p
-              className="text-muted-foreground text-sm sm:text-base md:text-lg font-sans leading-relaxed pt-2 max-w-xl"
-              initial={{ opacity: 0, y: 10 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.5, delay: 0.2 }}
-            >
-              Specializing in building high-performance web applications, intelligent AI models, and scalable open-source software solutions.
-            </motion.p>
-
             {/* Hairline Divider & Minimalist Stat Counters Row */}
             <motion.div
               className="pt-6 border-t border-border/30 grid grid-cols-3 gap-4"

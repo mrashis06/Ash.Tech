@@ -67,9 +67,6 @@ export function ProjectsSection({ repos }: ProjectsSectionProps) {
           <h2 className="text-3xl font-bold tracking-tight sm:text-4xl md:text-5xl font-headline text-foreground">
             Featured Projects
           </h2>
-          <p className="text-muted-foreground text-xs sm:text-sm max-w-md mx-auto mt-2 font-sans">
-            Select any project from the index list to view specifications on the stage.
-          </p>
         </motion.div>
 
         {/* Category Tabs Bar */}

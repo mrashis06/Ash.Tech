@@ -61,9 +61,6 @@ export function ExperienceSection() {
           <h2 className="text-4xl font-extrabold tracking-tight sm:text-5xl md:text-6xl font-headline text-foreground">
             Experience
           </h2>
-          <p className="text-muted-foreground text-sm sm:text-base max-w-md mx-auto mt-3 font-sans">
-            Roles, engineering contributions, and communities I&apos;ve built with.
-          </p>
         </motion.div>
 
         {/* Ultra-Spacious Minimal Timeline */}
