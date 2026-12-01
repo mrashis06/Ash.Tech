@@ -1,9 +1,9 @@
 "use client";
 
-import Image from 'next/image';
 import { motion, useInView, useMotionValue, useSpring } from 'framer-motion';
 import { useEffect, useRef } from 'react';
 import { Code2, Rocket, GitBranch } from 'lucide-react';
+import { AsciiPortrait } from './ascii-portrait';
 
 /* ─── animated counter ─── */
 function Counter({ target, suffix = '' }: { target: number; suffix?: string }) {
@@ -69,16 +69,7 @@ export function AboutSection() {
                 transition={{ type: 'spring', stiffness: 280, damping: 22 }}
               >
                 <div className="w-[260px] h-[340px] sm:w-[310px] sm:h-[410px] lg:w-[350px] lg:h-[465px] relative">
-                  <Image
-                    src="/profile-new.jpg"
-                    alt="Ashis Kumar Rai"
-                    fill
-                    sizes="(max-width: 640px) 260px, (max-width: 1024px) 310px, 350px"
-                    className="object-cover object-top transition-all duration-500 ease-in-out group-hover:scale-105"
-                    priority
-                  />
-                  {/* Glass foil shimmer sweep */}
-                  <div className="absolute inset-0 pointer-events-none z-10 opacity-25 group-hover:opacity-40 transition-opacity duration-700 bg-gradient-to-tr from-transparent via-white/10 to-transparent" />
+                  <AsciiPortrait />
                 </div>
               </motion.div>
             </div>
