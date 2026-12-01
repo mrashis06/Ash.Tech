@@ -51,7 +51,9 @@ export function AsciiPortrait() {
 
       const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       sketch = new P5((p) => {
-        let started = 0;
+        const portrait = host.current;
+        let entrance = 0;
+        let departure = 1;
         let pointerX = -1000;
         let pointerY = -1000;
         let smoothedX = -1000;
@@ -63,17 +65,27 @@ export function AsciiPortrait() {
         p.setup = () => {
           const canvas = p.createCanvas(WIDTH, HEIGHT);
           const surface = canvas.elt;
-          surface.style.touchAction = 'none';
-          surface.addEventListener('pointermove', (event: PointerEvent) => {
+          surface.style.touchAction = 'pan-y';
+          const updatePointer = (clientX: number, clientY: number, timeStamp: number, touch: boolean, pressure: number) => {
             const bounds = surface.getBoundingClientRect();
-            const nextX = (event.clientX - bounds.left) * WIDTH / bounds.width;
-            const nextY = (event.clientY - bounds.top) * HEIGHT / bounds.height;
-            const elapsed = Math.max(16, event.timeStamp - lastPointerTime);
+            const nextX = (clientX - bounds.left) * WIDTH / bounds.width;
+            const nextY = (clientY - bounds.top) * HEIGHT / bounds.height;
+            const elapsed = Math.max(16, timeStamp - lastPointerTime);
             const speed = lastPointerTime ? Math.hypot(nextX - pointerX, nextY - pointerY) / elapsed : 0;
-            pointerStrength = Math.min(1, 0.3 + speed * 0.8 + (event.pointerType === 'touch' ? event.pressure * 0.2 : 0));
+            pointerStrength = Math.min(1, 0.3 + speed * 0.8 + (touch ? pressure * 0.2 : 0));
             pointerX = nextX;
             pointerY = nextY;
-            lastPointerTime = event.timeStamp;
+            lastPointerTime = timeStamp;
+          };
+          surface.addEventListener('pointermove', (event: PointerEvent) => {
+            updatePointer(event.clientX, event.clientY, event.timeStamp, event.pointerType === 'touch', event.pressure);
+          });
+          surface.addEventListener('touchmove', (event: TouchEvent) => {
+            const touch = event.touches[0];
+            if (touch) updatePointer(touch.clientX, touch.clientY, event.timeStamp, true, touch.force);
+          }, { passive: true });
+          surface.addEventListener('touchend', () => {
+            pointerStrength = 0;
           });
           const release = () => { pointerStrength = 0; };
           surface.addEventListener('pointerleave', release);
@@ -86,35 +98,41 @@ export function AsciiPortrait() {
           p.textFont('monospace');
           p.textSize(7);
           p.textAlign(p.CENTER, p.CENTER);
-          started = p.millis();
         };
 
         p.draw = () => {
           p.background(0);
-          const elapsed = p.millis() - started;
-          const reveal = reducedMotion ? 1 : Math.min(1, Math.max(0, (elapsed - 150) / 1700));
-          if (reveal < 1) {
-            const ctx = p.drawingContext as CanvasRenderingContext2D;
-            ctx.globalAlpha = Math.pow(1 - reveal, 1.5);
-            ctx.drawImage(image, 175, 45, 700, 930, 0, 0, WIDTH, HEIGHT);
-            ctx.globalAlpha = 1;
+          if (portrait && !reducedMotion) {
+            const rect = portrait.getBoundingClientRect();
+            const viewport = window.innerHeight;
+            const entering = Math.max(0, Math.min(1, (viewport - rect.top) / (viewport * 0.55)));
+            const leaving = Math.max(0, Math.min(1, rect.bottom / (viewport * 0.45)));
+            // Scroll position sets the target; easing takes roughly 1–2 seconds to settle.
+            const follow = 1 - Math.exp(-Math.min(p.deltaTime, 50) / 360);
+            entrance = p.lerp(entrance, entering, follow);
+            departure = p.lerp(departure, leaving, follow);
           }
-
           smoothedX = p.lerp(smoothedX, pointerX, 0.14);
           smoothedY = p.lerp(smoothedY, pointerY, 0.14);
           smoothedStrength = p.lerp(smoothedStrength, pointerStrength, 0.12);
 
-          for (const glyph of glyphs) {
+          for (let index = 0; index < glyphs.length; index++) {
+            const glyph = glyphs[index];
             if (glyph.shade < 0.045) continue;
-            const wave = (glyph.y / HEIGHT) * 0.7 + reveal * 1.15;
-            if (wave < 1 && p.noise(glyph.x * 0.06, glyph.y * 0.06) > wave) continue;
+            const row = glyph.y / HEIGHT;
+            const assembled = reducedMotion ? 1 : Math.max(0, Math.min(1, (entrance - row * 0.35) / 0.65));
+            const remaining = reducedMotion ? 1 : Math.max(0, Math.min(1, (departure - (1 - row) * 0.35) / 0.65));
+            const clarity = assembled * remaining;
+            const distortion = 1 - clarity;
             const distance = p.dist(glyph.x, glyph.y, smoothedX, smoothedY);
             const influence = reducedMotion ? 0 : Math.max(0, 1 - distance / 115) * smoothedStrength;
             const angle = Math.atan2(glyph.y - smoothedY, glyph.x - smoothedX);
             const displacement = influence * influence * 12;
+            const scatterX = (p.noise(index * 0.37) - 0.5) * 100 * distortion;
+            const scatterY = (p.noise(index * 0.37 + 500) - 0.5) * 80 * distortion;
             const lift = 25;
-            p.fill(Math.min(255, glyph.red * 1.08 + lift), Math.min(255, glyph.green * 1.08 + lift), Math.min(255, glyph.blue * 1.08 + lift), 255 * Math.min(1, reveal * 2.5));
-            p.text(glyph.character, glyph.x + Math.cos(angle) * displacement, glyph.y + Math.sin(angle) * displacement);
+            p.fill(Math.min(255, glyph.red * 1.08 + lift), Math.min(255, glyph.green * 1.08 + lift), Math.min(255, glyph.blue * 1.08 + lift), 255 * (0.42 + clarity * 0.58));
+            p.text(glyph.character, glyph.x + scatterX + Math.cos(angle) * displacement, glyph.y + scatterY + Math.sin(angle) * displacement);
           }
           if (reducedMotion) p.noLoop();
         };
